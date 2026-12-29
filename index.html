@@ -126,9 +126,9 @@ function buildSemester(sem){
  else cats.push(cat("CATEGORY III — INDUSTRY BENCHMARK EVALUATION (IBE)",10,sub("3.1 "+(sem<=2?"Standardised Technical Test":sem===3||sem===4?"Mock AMCAT Overall Score":"AMCAT Official Scorecard — Overall Percentile"),10,item("3.1","Industry Benchmark / AMCAT Overall Score",10,sem===2?[["Top 10% / ≥90th percentile",10],["75–89th percentile",7],["60–74th percentile",4],["Below 60th / absent",0]]:sem===3?[["≥80th percentile",10],["70–79th percentile",7],["60–69th percentile",4],["Below 60th / absent",0]]:sem===4?[["≥85th percentile",10],["75–84th percentile",8],["65–74th percentile",5],["Below 65th / absent",0]]:sem===5?[["≥85th percentile",10],["75–84th percentile",8],["65–74th percentile",6],["55–64th percentile",3],["Below 55th / absent",0]]:[["≥90th percentile",10],["80–89th percentile",8],["70–79th percentile",6],["60–69th percentile",4],["Below 60th",0]]))));
  cats.push(commonIV(sem),commonV(sem));return cats;
 }
-let categories=buildSemester(Number($("semester").value||3)),selectedDomain=null;
+let activeSemester=Number($("semester").value||3),categories=buildSemester(activeSemester),selectedDomain=null;
 function safeId(s){return s.replaceAll(".","-")}
-function semesterKey(){return "abes-hsi-semester-"+$("semester").value+"-v2"}
+function semesterKey(sem=activeSemester){return "abes-hsi-semester-"+sem+"-v2"}
 function render(){
  const root=$("categories");root.innerHTML="";Object.keys(state).forEach(k=>delete state[k]);
  categories.forEach((c,ci)=>{const section=document.createElement("section");section.className="category";section.innerHTML='<div class="cathead"><div><h2>'+c.title+'</h2><small>Maximum '+c.max+' marks</small></div><div class="cat-actions"><div class="cat-total"><span id="cat'+ci+'">0</span> / '+c.max+'</div><button class="mini-btn" type="button" data-refresh="'+ci+'">↻ Refresh section</button></div></div>';
@@ -154,7 +154,7 @@ $("refreshAllBtn").onclick=refreshAll;$("refreshStudentBtn").onclick=resetStuden
 $("pinBtn").onclick=()=>{const p=document.body.classList.toggle("score-unpinned");$("pinBtn").textContent=p?"⌖ Unpinned":"⌖ Pinned";$("pinBtn").setAttribute("aria-pressed",String(!p))};
 $("pdfBtn").onclick=()=>{const t=document.title;document.title="HSI-Sem"+$("semester").value+"-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=t};
 ["studentName","roll","branch","section","academicYear","mentorName"].forEach(id=>$(id).addEventListener("input",saveLocal));
-$("semester").addEventListener("change",()=>{saveLocal();categories=buildSemester(Number($("semester").value));selectedDomain=null;render();loadLocal()});
+$("semester").addEventListener("change",()=>{saveLocal();activeSemester=Number($("semester").value);categories=buildSemester(activeSemester);selectedDomain=null;render();loadLocal()});
 render();loadLocal();
 </script>
 </body>
