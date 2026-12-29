@@ -44,7 +44,7 @@ body.score-unpinned header{position:relative;top:auto}
 <div><label>Roll number</label><input id="roll" type="text" placeholder="Roll number"></div>
 <div><label>Branch / Department</label><input id="branch" type="text" placeholder="CSE"></div>
 <div><label>Section</label><input id="section" type="text" placeholder="e.g. CSE 2"></div>
-<div><label>Semester</label><input id="semester" type="text" value="III"></div>
+<div><label>Semester</label><select id="semester" aria-label="Select semester" style="width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;background:white"><option value="1">Semester 1</option><option value="2">Semester 2</option><option value="3" selected>Semester 3</option><option value="4">Semester 4</option><option value="5">Semester 5</option><option value="6">Semester 6</option></select></div>
 <div><label>Academic year (CAY)</label><input id="academicYear" type="text" placeholder="2026–27"></div>
 <div><label>Mentor name</label><input id="mentorName" type="text" placeholder="Faculty mentor name"></div>
 
@@ -175,7 +175,7 @@ function loadLocal(){
  try{const raw=localStorage.getItem("abes-hsi-sem3-tracker-v3");if(!raw)return;const data=JSON.parse(raw);
   if(data.state)Object.keys(state).forEach(code=>{if(data.state[code]){state[code].choice=Number.isInteger(data.state[code].choice)?data.state[code].choice:-1;state[code].score=Number(data.state[code].score)||0;}});
   selectedDomain=data.selectedDomain||null;
-  Object.entries(data.student||{}).forEach(([id,value])=>{if($(id))$(id).value=value;});
+  Object.entries(data.student||{}).forEach(([id,value])=>{if($(id))$(id).value=(id==="semester"&&({I:"1",II:"2",III:"3",IV:"4",V:"5",VI:"6"}[value])?({I:"1",II:"2",III:"3",IV:"4",V:"5",VI:"6"}[value]):value);});
   Object.keys(state).forEach(paintChoice);
  }catch(e){console.warn("Could not restore saved tracker data",e);}
 }
@@ -193,9 +193,9 @@ function update(){
 $("categories").addEventListener("click",e=>{const btn=e.target.closest("[data-refresh]");if(btn){const ci=Number(btn.dataset.refresh);if(confirm("Refresh this section and clear its selections?"))refreshCategory(ci);}});
 $("refreshAllBtn").onclick=refreshAll;\n$("refreshStudentBtn").onclick=resetStudentDetails;
 $("pinBtn").onclick=()=>{const pinned=document.body.classList.toggle("score-unpinned");$("pinBtn").textContent=pinned?"⌖ Unpinned":"⌖ Pinned";$("pinBtn").setAttribute("aria-pressed",String(!pinned));};
-$("pdfBtn").onclick=()=>{const old=document.title;document.title="HSI-Sem3-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=old;};
+$("pdfBtn").onclick=()=>{const old=document.title;document.title="HSI-Sem"+$("semester").value+"-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=old;};
 ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>$(id).addEventListener("input",saveLocal));
-render();loadLocal();update();
+render();loadLocal();update();\n$("semester").addEventListener("change",saveLocal);
 </script>
 </body>
 </html>
