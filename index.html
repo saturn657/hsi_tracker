@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HSI · Semester 3 Score Tracker</title>
+<title>HSI · Semester-wise Score Tracker</title>
 <style>
 :root{--ink:#24352d;--muted:#718078;--line:#dce9df;--paper:#f4f8f3;--blue:#477b62;--blue2:#e8f3e9;--gold:#9a7650;--green:#397a55;--red:#bd5a60;--sage:#dcebdd}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -36,7 +36,7 @@ body.score-unpinned header{position:relative;top:auto}
 </style>
 </head>
 <body>
-<header><div class="topline">ABES Engineering College · Ghaziabad</div><div class="headrow"><div><h1>HSI Score Tracker</h1><p class="sub">Semester 3 · Skill Formation Phase · Student-claimed marks</p></div><div><div class="scorecaption">Automatically calculated student score</div><div class="score-actions"><div class="scorebox"><span id="confirmedTotal">0</span><span class="outof">/ 100</span></div><button class="pin-btn" id="pinBtn" type="button" aria-pressed="true">⌖ Pinned</button></div></div></div></header>
+<header><div class="topline">ABES Engineering College · Ghaziabad</div><div class="headrow"><div><h1>HSI Score Tracker</h1><p class="sub">Semester-wise HSI assessment · Student-claimed marks</p></div><div><div class="scorecaption">Automatically calculated student score</div><div class="score-actions"><div class="scorebox"><span id="confirmedTotal">0</span><span class="outof">/ 100</span></div><button class="pin-btn" id="pinBtn" type="button" aria-pressed="true">⌖ Pinned</button></div></div></div></header>
 <main>
 <div class="toolbar no-print"><div><strong>Build your assessment</strong><div class="help">Select exactly one achievement level for each criterion. The selected option gets a tick; other options in that criterion are disabled. Category and grand totals update automatically.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="refreshAllBtn">↻ Refresh all scores</button><button class="btn secondary" id="refreshStudentBtn">↻ Refresh student details</button><button class="btn primary" id="pdfBtn">↓ Print / Save as PDF</button></div></div>
 <section class="student">
@@ -166,16 +166,17 @@ function refreshCategory(ci){
  update();saveLocal();
 }
 function refreshAll(){if(!confirm("Refresh all five sections and clear all selected scores?"))return;categories.forEach((cat,ci)=>refreshCategory(ci));selectedDomain=null;update();saveLocal();}
-function resetStudentDetails(){\n if(!confirm("Clear only the student profile fields? Your assessment selections and scores will be kept."))return;\n ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>{if($(id))$(id).value="";});\n saveLocal();\n}\nfunction saveLocal(){
+function resetStudentDetails(){\n if(!confirm("Clear only the student profile fields? Your assessment selections and scores will be kept."))return;\n ["studentName","roll","branch","section","academicYear","mentorName"].forEach(id=>{if($(id))$(id).value="";});\n saveLocal();\n}\nfunction semesterKey(){return "abes-hsi-semester-"+($("semester").value||"3")+"-v1";}
+function saveLocal(){
  const data={state,selectedDomain,student:{}};
- ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>data.student[id]=$(id)?.value||"");
- try{localStorage.setItem("abes-hsi-sem3-tracker-v3",JSON.stringify(data));}catch(e){}
+ ["studentName","roll","branch","section","academicYear","mentorName"].forEach(id=>data.student[id]=$(id)?.value||"");
+ try{localStorage.setItem(semesterKey(),JSON.stringify(data));}catch(e){}
 }
 function loadLocal(){
- try{const raw=localStorage.getItem("abes-hsi-sem3-tracker-v3");if(!raw)return;const data=JSON.parse(raw);
-  if(data.state)Object.keys(state).forEach(code=>{if(data.state[code]){state[code].choice=Number.isInteger(data.state[code].choice)?data.state[code].choice:-1;state[code].score=Number(data.state[code].score)||0;}});
+ try{const raw=localStorage.getItem(semesterKey());if(!raw){Object.keys(state).forEach(clearItem);selectedDomain=null;Object.keys(state).forEach(paintChoice);update();return;}const data=JSON.parse(raw);
+  Object.keys(state).forEach(code=>{state[code].choice=-1;state[code].score=0;if(data.state&&data.state[code]){state[code].choice=Number.isInteger(data.state[code].choice)?data.state[code].choice:-1;state[code].score=Number(data.state[code].score)||0;}});
   selectedDomain=data.selectedDomain||null;
-  Object.entries(data.student||{}).forEach(([id,value])=>{if($(id))$(id).value=(id==="semester"&&({I:"1",II:"2",III:"3",IV:"4",V:"5",VI:"6"}[value])?({I:"1",II:"2",III:"3",IV:"4",V:"5",VI:"6"}[value]):value);});
+  Object.entries(data.student||{}).forEach(([id,value])=>{if($(id))$(id).value=value;});
   Object.keys(state).forEach(paintChoice);
  }catch(e){console.warn("Could not restore saved tracker data",e);}
 }
@@ -195,7 +196,7 @@ $("refreshAllBtn").onclick=refreshAll;\n$("refreshStudentBtn").onclick=resetStud
 $("pinBtn").onclick=()=>{const pinned=document.body.classList.toggle("score-unpinned");$("pinBtn").textContent=pinned?"⌖ Unpinned":"⌖ Pinned";$("pinBtn").setAttribute("aria-pressed",String(!pinned));};
 $("pdfBtn").onclick=()=>{const old=document.title;document.title="HSI-Sem"+$("semester").value+"-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=old;};
 ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>$(id).addEventListener("input",saveLocal));
-render();loadLocal();update();\n$("semester").addEventListener("change",saveLocal);
+render();loadLocal();update();\n$("semester").addEventListener("change",()=>{loadLocal();update();});
 </script>
 </body>
 </html>
