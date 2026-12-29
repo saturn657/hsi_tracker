@@ -155,7 +155,7 @@ $("pinBtn").onclick=()=>{const p=document.body.classList.toggle("score-unpinned"
 $("pdfBtn").onclick=()=>{const t=document.title;document.title="HSI-Sem"+$("semester").value+"-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=t};
 ["studentName","roll","branch","section","academicYear","mentorName"].forEach(id=>$(id).addEventListener("input",saveLocal));
 $("semester").addEventListener("change",()=>{saveLocal();activeSemester=Number($("semester").value);categories=buildSemester(activeSemester);selectedDomain=null;render();loadLocal()});
-render();loadLocal();
+render();loadLocal();saveLocal();
 </script>
 </body>
 </html>
