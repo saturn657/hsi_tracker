@@ -38,7 +38,7 @@ body.score-unpinned header{position:relative;top:auto}
 <body>
 <header><div class="topline">ABES Engineering College · Ghaziabad</div><div class="headrow"><div><h1>HSI Score Tracker</h1><p class="sub">Semester 3 · Skill Formation Phase · Student-claimed marks</p></div><div><div class="scorecaption">Automatically calculated student score</div><div class="score-actions"><div class="scorebox"><span id="confirmedTotal">0</span><span class="outof">/ 100</span></div><button class="pin-btn" id="pinBtn" type="button" aria-pressed="true">⌖ Pinned</button></div></div></div></header>
 <main>
-<div class="toolbar no-print"><div><strong>Build your assessment</strong><div class="help">Select exactly one achievement level for each criterion. The selected option gets a tick; other options in that criterion are disabled. Category and grand totals update automatically.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="refreshAllBtn">↻ Refresh all</button><button class="btn primary" id="pdfBtn">↓ Print / Save as PDF</button></div></div>
+<div class="toolbar no-print"><div><strong>Build your assessment</strong><div class="help">Select exactly one achievement level for each criterion. The selected option gets a tick; other options in that criterion are disabled. Category and grand totals update automatically.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn secondary" id="refreshAllBtn">↻ Refresh all scores</button><button class="btn secondary" id="refreshStudentBtn">↻ Refresh student details</button><button class="btn primary" id="pdfBtn">↓ Print / Save as PDF</button></div></div>
 <section class="student">
 <div><label>Student name</label><input id="studentName" type="text" placeholder="Full name"></div>
 <div><label>Roll number</label><input id="roll" type="text" placeholder="Roll number"></div>
@@ -166,7 +166,7 @@ function refreshCategory(ci){
  update();saveLocal();
 }
 function refreshAll(){if(!confirm("Refresh all five sections and clear all selected scores?"))return;categories.forEach((cat,ci)=>refreshCategory(ci));selectedDomain=null;update();saveLocal();}
-function saveLocal(){
+function resetStudentDetails(){\n if(!confirm("Clear only the student profile fields? Your assessment selections and scores will be kept."))return;\n ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>{if($(id))$(id).value="";});\n saveLocal();\n}\nfunction saveLocal(){
  const data={state,selectedDomain,student:{}};
  ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>data.student[id]=$(id)?.value||"");
  try{localStorage.setItem("abes-hsi-sem3-tracker-v3",JSON.stringify(data));}catch(e){}
@@ -191,7 +191,7 @@ function update(){
  $("confirmedTotal").textContent=fmt(grand);$("bottomTotal").textContent=fmt(grand);$("sumGrand").textContent=fmt(grand);
 }
 $("categories").addEventListener("click",e=>{const btn=e.target.closest("[data-refresh]");if(btn){const ci=Number(btn.dataset.refresh);if(confirm("Refresh this section and clear its selections?"))refreshCategory(ci);}});
-$("refreshAllBtn").onclick=refreshAll;
+$("refreshAllBtn").onclick=refreshAll;\n$("refreshStudentBtn").onclick=resetStudentDetails;
 $("pinBtn").onclick=()=>{const pinned=document.body.classList.toggle("score-unpinned");$("pinBtn").textContent=pinned?"⌖ Unpinned":"⌖ Pinned";$("pinBtn").setAttribute("aria-pressed",String(!pinned));};
 $("pdfBtn").onclick=()=>{const old=document.title;document.title="HSI-Sem3-"+(($("studentName").value||"Student").replace(/[^a-z0-9]+/gi,"-"));window.print();document.title=old;};
 ["studentName","roll","branch","section","semester","academicYear","mentorName"].forEach(id=>$(id).addEventListener("input",saveLocal));
